@@ -499,7 +499,7 @@ function DailyGoalsTool() {
                 {g.date} · {g.priority} priority
               </p>
               <button
-                style={{...button,background:'#FFF0ED',color:'#B44B40,fontSize:11}}
+                style={{...button,background:'#FFF0ED',color:'#B44B40',fontSize:11}}
                 onClick={()=>removeGoal(g.id)}
               >
                 Delete
