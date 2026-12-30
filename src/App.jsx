@@ -229,6 +229,302 @@ function StudyPlannerTool() {
     </div>
   );
 }
+
+function DailyGoalsTool() {
+  const [goals, setGoals] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sn-daily-goals')) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [goal, setGoal] = useState('');
+  const [priority, setPriority] = useState('Medium');
+  const [date, setDate] = useState(
+    new Date().toLocaleDateString('en-CA')
+  );
+
+  useEffect(() => {
+    localStorage.setItem('sn-daily-goals', JSON.stringify(goals));
+  }, [goals]);
+
+  const addGoal = () => {
+    if (!goal.trim() || !date) return;
+
+    setGoals([...goals, {
+      id: Date.now(),
+      title: goal.trim(),
+      priority,
+      date,
+      completed: false,
+      completedAt: null
+    }]);
+
+    setGoal('');
+  };
+
+  const toggleGoal = (id) => {
+    setGoals(goals.map(g =>
+      g.id === id
+        ? {
+            ...g,
+            completed: !g.completed,
+            completedAt: !g.completed
+              ? new Date().toISOString()
+              : null
+          }
+        : g
+    ));
+  };
+
+  const today = new Date().toLocaleDateString('en-CA');
+  const todayGoals = goals.filter(g => g.date === today);
+  const completed = todayGoals.filter(g => g.completed).length;
+  const percentage = todayGoals.length
+    ? Math.round((completed / todayGoals.length) * 100)
+    : 0;
+
+  const priorityColors = {
+    High: { bg: '#FCE8E6', color: '#B4473D' },
+    Medium: { bg: '#FFF3D6', color: '#A87513' },
+    Low: { bg: '#DDF5E9', color: '#245D4C' }
+  };
+
+  const panel = {
+    background: '#f5faf7',
+    border: '1px solid #e4eee8',
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 15
+  };
+
+  const field = {
+    width: '100%',
+    padding: 12,
+    border: '1px solid #dce9e1',
+    borderRadius: 9,
+    marginTop: 7,
+    fontSize: 14,
+    background: '#fff',
+    boxSizing: 'border-box'
+  };
+
+  const button = {
+    background: '#102B3F',
+    color: '#fff',
+    border: 0,
+    padding: '11px 16px',
+    borderRadius: 9,
+    fontWeight: 700,
+    cursor: 'pointer'
+  };
+
+  const removeGoal = (id) => {
+    setGoals(goals.filter(g => g.id !== id));
+  };
+
+  return (
+    <div style={{maxHeight:'65vh', overflowY:'auto', paddingRight:4}}>
+
+      <div style={panel}>
+        <small style={{color:'#668078'}}>Today's progress</small>
+        <h2 style={{color:'#102B3F', margin:'7px 0'}}>
+          {percentage}% completed
+        </h2>
+
+        <div style={{
+          height:10,
+          background:'#DDEBE3',
+          borderRadius:20,
+          overflow:'hidden',
+          marginTop:12
+        }}>
+          <div style={{
+            width:percentage+'%',
+            height:'100%',
+            background:'#E5A832',
+            borderRadius:20,
+            transition:'width .3s'
+          }} />
+        </div>
+
+        <p style={{fontSize:12,color:'#71858C',marginBottom:0}}>
+          {completed} of {todayGoals.length} goals completed today
+        </p>
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>Create a new goal</h3>
+
+        <label>What do you want to achieve?</label>
+        <input
+          style={field}
+          value={goal}
+          onChange={e=>setGoal(e.target.value)}
+          placeholder="e.g. Complete 30 maths questions"
+        />
+
+        <label style={{display:'block',marginTop:13}}>Priority</label>
+        <select
+          style={field}
+          value={priority}
+          onChange={e=>setPriority(e.target.value)}
+        >
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+
+        <label style={{display:'block',marginTop:13}}>Goal date</label>
+        <input
+          style={field}
+          type="date"
+          value={date}
+          onChange={e=>setDate(e.target.value)}
+        />
+
+        <button
+          style={{
+            ...button,
+            background:'#E5A832',
+            color:'#102B3F',
+            width:'100%',
+            marginTop:16
+          }}
+          onClick={addGoal}
+        >
+          + Add goal
+        </button>
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>Today's goals</h3>
+
+        {todayGoals.length===0 && (
+          <p style={{color:'#82939A',fontSize:13}}>
+            No goals planned for today. Add your first goal!
+          </p>
+        )}
+
+        {todayGoals.map(g=>(
+          <div key={g.id} style={{
+            background:'#fff',
+            border:'1px solid #e5eee8',
+            padding:13,
+            borderRadius:11,
+            marginBottom:10,
+            opacity:g.completed?0.75:1
+          }}>
+            <div style={{
+              display:'flex',
+              justifyContent:'space-between',
+              alignItems:'flex-start',
+              gap:8
+            }}>
+              <strong style={{
+                color:'#102B3F',
+                textDecoration:g.completed?'line-through':'none'
+              }}>
+                {g.title}
+              </strong>
+
+              <span style={{
+                background:priorityColors[g.priority].bg,
+                color:priorityColors[g.priority].color,
+                padding:'5px 8px',
+                borderRadius:15,
+                fontSize:10,
+                fontWeight:700
+              }}>
+                {g.priority}
+              </span>
+            </div>
+
+            <div style={{
+              display:'flex',
+              gap:8,
+              marginTop:12,
+              flexWrap:'wrap'
+            }}>
+              <button
+                style={{
+                  ...button,
+                  background:g.completed?'#DDF5E9':'#102B3F',
+                  color:g.completed?'#245D4C':'#fff',
+                  fontSize:11
+                }}
+                onClick={()=>toggleGoal(g.id)}
+              >
+                {g.completed?'Completed ✓':'Mark complete'}
+              </button>
+
+              <button
+                style={{
+                  ...button,
+                  background:'#FFF0ED',
+                  color:'#B44B40',
+                  fontSize:11
+                }}
+                onClick={()=>removeGoal(g.id)}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>Upcoming goals</h3>
+
+        {goals.filter(g=>g.date>today).length===0 && (
+          <p style={{color:'#82939A',fontSize:13}}>
+            No upcoming goals yet.
+          </p>
+        )}
+
+        {goals.filter(g=>g.date>today)
+          .sort((a,b)=>a.date.localeCompare(b.date))
+          .map(g=>(
+            <div key={g.id} style={{
+              background:'#fff',
+              padding:12,
+              borderRadius:10,
+              marginBottom:9,
+              border:'1px solid #e5eee8'
+            }}>
+              <strong style={{color:'#102B3F'}}>{g.title}</strong>
+              <p style={{fontSize:12,color:'#71858C',margin:'5px 0'}}>
+                {g.date} · {g.priority} priority
+              </p>
+              <button
+                style={{...button,background:'#FFF0ED',color:'#B44B40,fontSize:11}}
+                onClick={()=>removeGoal(g.id)}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>Overall statistics</h3>
+        <p style={{color:'#536D73',fontSize:13}}>
+          Total goals: <strong>{goals.length}</strong>
+        </p>
+        <p style={{color:'#536D73',fontSize:13}}>
+          Completed: <strong>{goals.filter(g=>g.completed).length}</strong>
+        </p>
+        <p style={{color:'#536D73',fontSize:13}}>
+          Remaining: <strong>{goals.filter(g=>!g.completed).length}</strong>
+        </p>
+      </div>
+
+    </div>
+  );
+}
+
 function App() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(null);
@@ -240,7 +536,7 @@ function App() {
     <section className="tools-section" id="tools"><div className="section-heading"><div><div className="eyebrow">THE SMARTNEST TOOLKIT</div><h2>What would you like to do?</h2><p>Pick a tool and get started. No complicated setup.</p></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a tool..." /></div></div><div className="tool-grid">{filtered.map((tool)=>{const Icon=tool.icon;return <button className="tool-card" key={tool.name} onClick={()=>setActive(tool)}><div className="tool-card-top"><span className="tool-icon"><Icon size={22}/></span><span className="tool-tag">{tool.tag}</span></div><h3>{tool.name}</h3><p>{tool.description}</p><span className="card-link">Open tool <ArrowUpRight size={15}/></span></button>})}</div>{filtered.length===0&&<p className="empty">No tools match that search. Try another word.</p>}</section>
     <section className="about-section" id="about"><div className="about-mark"><Leaf size={27}/></div><div><div className="eyebrow">A LITTLE MORE CLARITY, EVERY DAY</div><h2>One helpful place.<br/><span>Many smarter moments.</span></h2><p>SmartNest brings practical everyday utilities and learning tools together, so you can spend less time figuring things out and more time moving forward.</p></div></section></main>
     <footer><a className="brand footer-brand" href="#home"><span className="brand-mark"><Leaf size={18}/></span><span>Smart<span className="mint">Nest</span></span></a><span>Simple tools. Better decisions.</span><span>© {new Date().getFullYear()} SmartNest</span></footer>
-    {active&&<div className="modal-backdrop" onClick={()=>setActive(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close-btn" onClick={()=>setActive(null)} aria-label="Close"><X/></button><div className="eyebrow">SMARTNEST TOOL</div><h2>{active.name}</h2>{active.name==='Smart Calculator'?<CalculatorTool/>:active.name==='Study Planner'?<StudyPlannerTool/>:<div className="coming-soon"><Sparkles size={23}/><strong>We're preparing this tool.</strong><p>This is part of the SmartNest launch toolkit. We'll build its working features next.</p></div>}</div></div>}
+    {active&&<div className="modal-backdrop" onClick={()=>setActive(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close-btn" onClick={()=>setActive(null)} aria-label="Close"><X/></button><div className="eyebrow">SMARTNEST TOOL</div><h2>{active.name}</h2>{active.name==='Smart Calculator'?<CalculatorTool/>:active.name==='Study Planner'?<StudyPlannerTool/>:active.name==='Daily Goals Tracker'?<DailyGoalsTool/>:<div className="coming-soon"><Sparkles size={23}/><strong>We're preparing this tool.</strong><p>This is part of the SmartNest launch toolkit. We'll build its working features next.</p></div>}</div></div>}
     <button className="nesto-placeholder" title="Nesto assistant coming soon" onClick={()=>alert('Nesto is getting ready to meet you!')}><span>✦</span></button>
   </div>
 }
