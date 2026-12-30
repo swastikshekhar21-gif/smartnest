@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Calculator, CalendarDays, Target, Trophy, Brain, FileImage, Search, Menu, Sparkles, ArrowUpRight, Leaf, X, CheckCircle2 } from 'lucide-react';
 
 const tools = [
@@ -16,6 +16,219 @@ function CalculatorTool() {
   const result = amount !== '' && percent !== '' && Number.isFinite(Number(amount) * Number(percent) / 100) ? Number(amount) * Number(percent) / 100 : null;
   return <div className="tool-panel"><p className="muted">Find a percentage of any number.</p><label>Amount<input inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="e.g. 500" /></label><label>Percentage (%)<input inputMode="decimal" value={percent} onChange={e=>setPercent(e.target.value)} placeholder="e.g. 20" /></label><div className="calc-result"><span>Result</span><strong>{result === null ? '—' : result.toLocaleString('en-IN', {maximumFractionDigits: 2})}</strong></div></div>
 }
+function StudyPlannerTool() {
+  const [subjects, setSubjects] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sn-subjects')) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [sessions, setSessions] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sn-sessions')) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [subject, setSubject] = useState('');
+  const [topic, setTopic] = useState('');
+  const [date, setDate] = useState(
+    new Date().toLocaleDateString('en-CA')
+  );
+  const [duration, setDuration] = useState('60');
+
+  useEffect(() => {
+    localStorage.setItem('sn-subjects', JSON.stringify(subjects));
+  }, [subjects]);
+
+  useEffect(() => {
+    localStorage.setItem('sn-sessions', JSON.stringify(sessions));
+  }, [sessions]);
+
+  const addSubject = () => {
+    const name = subject.trim();
+    if (!name || subjects.includes(name)) return;
+    setSubjects([...subjects, name]);
+    setSubject('');
+  };
+
+  const addSession = () => {
+    if (!subject || !topic.trim() || !date || Number(duration) <= 0) return;
+
+    setSessions([...sessions, {
+      id: Date.now(),
+      subject,
+      topic: topic.trim(),
+      date,
+      duration: Number(duration),
+      completed: false
+    }]);
+
+    setTopic('');
+  };
+
+  const completed = sessions.filter(s => s.completed).length;
+  const totalMinutes = sessions
+    .filter(s => s.completed)
+    .reduce((sum, s) => sum + s.duration, 0);
+
+  const today = new Date().toLocaleDateString('en-CA');
+  const todaySessions = sessions.filter(s => s.date === today);
+  const todayCompleted = todaySessions.filter(s => s.completed).length;
+
+  const panel = {
+    background: '#f5faf7',
+    border: '1px solid #e4eee8',
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 15
+  };
+
+  const field = {
+    width: '100%',
+    padding: 12,
+    border: '1px solid #dce9e1',
+    borderRadius: 9,
+    marginTop: 6,
+    fontSize: 14,
+    background: '#fff'
+  };
+
+  const button = {
+    background: '#102B3F',
+    color: 'white',
+    border: 0,
+    padding: '11px 16px',
+    borderRadius: 9,
+    fontWeight: 700,
+    cursor: 'pointer'
+  };
+
+  return (
+    <div style={{maxHeight:'65vh', overflowY:'auto', paddingRight:4}}>
+
+      <div style={{...panel, display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:12}}>
+        <div>
+          <small style={{color:'#668078'}}>Completed sessions</small>
+          <h2 style={{color:'#102B3F', margin:'5px 0'}}>{completed}</h2>
+        </div>
+        <div>
+          <small style={{color:'#668078'}}>Study time completed</small>
+          <h2 style={{color:'#C58C20', margin:'5px 0'}}>{Math.floor(totalMinutes/60)}h {totalMinutes%60}m</h2>
+        </div>
+        <div>
+          <small style={{color:'#668078'}}>Today's sessions</small>
+          <h2 style={{color:'#102B3F', margin:'5px 0'}}>{todayCompleted}/{todaySessions.length}</h2>
+        </div>
+        <div>
+          <small style={{color:'#668078'}}>Total planned</small>
+          <h2 style={{color:'#102B3F', margin:'5px 0'}}>{sessions.length}</h2>
+        </div>
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F', marginTop:0}}>My subjects</h3>
+
+        <div style={{display:'flex', gap:8}}>
+          <input
+            style={field}
+            value={subject}
+            onChange={e=>setSubject(e.target.value)}
+            placeholder="e.g. Mathematics"
+          />
+          <button style={button} onClick={addSubject}>Add</button>
+        </div>
+
+        <div style={{display:'flex', flexWrap:'wrap', gap:7, marginTop:12}}>
+          {subjects.map(s=>(
+            <span key={s} style={{
+              background:'#DDF5E9',
+              color:'#245D4C',
+              padding:'7px 11px',
+              borderRadius:20,
+              fontSize:12
+            }}>{s}</span>
+          ))}
+        </div>
+
+        {subjects.length===0 && (
+          <p style={{color:'#82939A',fontSize:12}}>Add your first subject above.</p>
+        )}
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>Plan a study session</h3>
+
+        <label>Subject</label>
+        <select style={field} value={subject} onChange={e=>setSubject(e.target.value)}>
+          <option value="">Choose a subject</option>
+          {subjects.map(s=><option key={s} value={s}>{s}</option>)}
+        </select>
+
+        <label style={{display:'block',marginTop:12}}>Topic or task</label>
+        <input
+          style={field}
+          value={topic}
+          onChange={e=>setTopic(e.target.value)}
+          placeholder="e.g. Algebra revision"
+        />
+
+        <label style={{display:'block',marginTop:12}}>Date</label>
+        <input style={field} type="date" value={date} onChange={e=>setDate(e.target.value)}/>
+
+        <label style={{display:'block',marginTop:12}}>Duration (minutes)</label>
+        <input style={field} type="number" min="1" value={duration} onChange={e=>setDuration(e.target.value)}/>
+
+        <button style={{...button,background:'#E5A832',color:'#102B3F',width:'100%',marginTop:16}} onClick={addSession}>
+          + Add study session
+        </button>
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>My study schedule</h3>
+
+        {sessions.length===0 && (
+          <p style={{color:'#82939A',fontSize:13}}>Your planned sessions will appear here.</p>
+        )}
+
+        {sessions.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>(
+          <div key={s.id} style={{
+            background:'#fff',
+            border:'1px solid #e5eee8',
+            padding:12,
+            borderRadius:11,
+            marginBottom:10
+          }}>
+            <div style={{display:'flex',justifyContent:'space-between',gap:8}}>
+              <strong style={{color:'#102B3F'}}>{s.topic}</strong>
+              <span style={{fontSize:11,color:'#C58C20'}}>{s.duration} min</span>
+            </div>
+            <p style={{fontSize:12,color:'#71858C',margin:'6px 0'}}>
+              {s.subject} · {s.date}
+            </p>
+            <div style={{display:'flex',gap:8,marginTop:10}}>
+              <button
+                style={{...button,background:s.completed?'#DDF5E9':'#102B3F',color:s.completed?'#245D4C':'#fff',fontSize:11}}
+                onClick={()=>setSessions(sessions.map(x=>x.id===s.id?{...x,completed:!x.completed}:x))}
+              >
+                {s.completed?'Completed ✓':'Mark complete'}
+              </button>
+              <button
+                style={{...button,background:'#fff0ed',color:'#b44b40',fontSize:11}}
+                onClick={()=>setSessions(sessions.filter(x=>x.id!==s.id))}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 function App() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(null);
@@ -27,7 +240,7 @@ function App() {
     <section className="tools-section" id="tools"><div className="section-heading"><div><div className="eyebrow">THE SMARTNEST TOOLKIT</div><h2>What would you like to do?</h2><p>Pick a tool and get started. No complicated setup.</p></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a tool..." /></div></div><div className="tool-grid">{filtered.map((tool)=>{const Icon=tool.icon;return <button className="tool-card" key={tool.name} onClick={()=>setActive(tool)}><div className="tool-card-top"><span className="tool-icon"><Icon size={22}/></span><span className="tool-tag">{tool.tag}</span></div><h3>{tool.name}</h3><p>{tool.description}</p><span className="card-link">Open tool <ArrowUpRight size={15}/></span></button>})}</div>{filtered.length===0&&<p className="empty">No tools match that search. Try another word.</p>}</section>
     <section className="about-section" id="about"><div className="about-mark"><Leaf size={27}/></div><div><div className="eyebrow">A LITTLE MORE CLARITY, EVERY DAY</div><h2>One helpful place.<br/><span>Many smarter moments.</span></h2><p>SmartNest brings practical everyday utilities and learning tools together, so you can spend less time figuring things out and more time moving forward.</p></div></section></main>
     <footer><a className="brand footer-brand" href="#home"><span className="brand-mark"><Leaf size={18}/></span><span>Smart<span className="mint">Nest</span></span></a><span>Simple tools. Better decisions.</span><span>© {new Date().getFullYear()} SmartNest</span></footer>
-    {active&&<div className="modal-backdrop" onClick={()=>setActive(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close-btn" onClick={()=>setActive(null)} aria-label="Close"><X/></button><div className="eyebrow">SMARTNEST TOOL</div><h2>{active.name}</h2>{active.name==='Smart Calculator'?<CalculatorTool/>:<div className="coming-soon"><Sparkles size={23}/><strong>We're preparing this tool.</strong><p>This is part of the SmartNest launch toolkit. We'll build its working features next.</p></div>}</div></div>}
+    {active&&<div className="modal-backdrop" onClick={()=>setActive(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close-btn" onClick={()=>setActive(null)} aria-label="Close"><X/></button><div className="eyebrow">SMARTNEST TOOL</div><h2>{active.name}</h2>{active.name==='Smart Calculator'?<CalculatorTool/>:active.name==='Study Planner'?<StudyPlannerTool/>:<div className="coming-soon"><Sparkles size={23}/><strong>We're preparing this tool.</strong><p>This is part of the SmartNest launch toolkit. We'll build its working features next.</p></div>}</div></div>}
     <button className="nesto-placeholder" title="Nesto assistant coming soon" onClick={()=>alert('Nesto is getting ready to meet you!')}><span>✦</span></button>
   </div>
 }
