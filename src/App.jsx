@@ -525,6 +525,247 @@ function DailyGoalsTool() {
   );
 }
 
+function DailyChallengeTool() {
+  const challenges = [
+    {
+      question: 'Which planet is known as the Red Planet?',
+      options: ['Venus', 'Mars', 'Jupiter', 'Mercury'],
+      answer: 1,
+      explanation: 'Mars appears reddish because of iron oxide on its surface.'
+    },
+    {
+      question: 'What is the chemical symbol for gold?',
+      options: ['Ag', 'Fe', 'Au', 'Go'],
+      answer: 2,
+      explanation: 'Au comes from the Latin word Aurum.'
+    },
+    {
+      question: 'Which is the largest ocean on Earth?',
+      options: ['Atlantic', 'Indian', 'Arctic', 'Pacific'],
+      answer: 3,
+      explanation: 'The Pacific Ocean is the largest and deepest ocean.'
+    },
+    {
+      question: 'What is the square root of 144?',
+      options: ['10', '11', '12', '14'],
+      answer: 2,
+      explanation: '12 × 12 = 144.'
+    },
+    {
+      question: 'Which gas do plants absorb during photosynthesis?',
+      options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'],
+      answer: 1,
+      explanation: 'Plants absorb carbon dioxide and use it during photosynthesis.'
+    }
+  ];
+
+  const today = new Date().toISOString().slice(0, 10);
+  const dayIndex = today.split('-').join('').split('')
+    .reduce((sum, digit) => sum + Number(digit), 0) % challenges.length;
+  const challenge = challenges[dayIndex];
+
+  const [progress, setProgress] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sn-daily-challenge')) || {
+        points: 0,
+        streak: 0,
+        lastCompletedDate: null,
+        lastSelected: null,
+        lastCorrect: false
+      };
+    } catch {
+      return {
+        points: 0,
+        streak: 0,
+        lastCompletedDate: null,
+        lastSelected: null,
+        lastCorrect: false
+      };
+    }
+  });
+
+  const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    localStorage.setItem('sn-daily-challenge', JSON.stringify(progress));
+  }, [progress]);
+
+  const completedToday = progress.lastCompletedDate === today;
+
+  const submitAnswer = () => {
+    if (selected === null || completedToday) return;
+
+    const yesterday = new Date(Date.now() - 86400000)
+      .toISOString().slice(0, 10);
+
+    const correct = selected === challenge.answer;
+    const newStreak = progress.lastCompletedDate === yesterday
+      ? progress.streak + 1
+      : 1;
+
+    setProgress({
+      points: progress.points + (correct ? 10 : 3),
+      streak: newStreak,
+      lastCompletedDate: today,
+      lastSelected: selected,
+      lastCorrect: correct
+    });
+  };
+
+  const panel = {
+    background: '#f5faf7',
+    border: '1px solid #e4eee8',
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 15
+  };
+
+  const button = {
+    background: '#102B3F',
+    color: 'white',
+    border: 0,
+    padding: '12px 16px',
+    borderRadius: 9,
+    fontWeight: 700,
+    cursor: 'pointer'
+  };
+
+  return (
+    <div style={{maxHeight:'65vh', overflowY:'auto', paddingRight:4}}>
+
+      <div style={{
+        display:'grid',
+        gridTemplateColumns:'repeat(2,1fr)',
+        gap:10,
+        marginBottom:15
+      }}>
+        <div style={panel}>
+          <small style={{color:'#668078'}}>Total points</small>
+          <h2 style={{color:'#102B3F',margin:'6px 0'}}>
+            {progress.points}
+          </h2>
+        </div>
+        <div style={panel}>
+          <small style={{color:'#668078'}}>Current streak</small>
+          <h2 style={{color:'#C58C20',margin:'6px 0'}}>
+            🔥 {progress.streak} days
+          </h2>
+        </div>
+      </div>
+
+      <div style={{
+        ...panel,
+        background:'#102B3F',
+        color:'#fff',
+        border:0
+      }}>
+        <small style={{color:'#A8E6CF'}}>TODAY'S CHALLENGE</small>
+        <h2 style={{margin:'10px 0 5px'}}>Test your knowledge!</h2>
+        <p style={{fontSize:13,color:'#D2E2E8',margin:0}}>
+          One question. One opportunity. Make today count.
+        </p>
+      </div>
+
+      <div style={panel}>
+        <small style={{color:'#C58C20',fontWeight:700}}>
+          QUESTION OF THE DAY
+        </small>
+
+        <h3 style={{color:'#102B3F',lineHeight:1.5}}>
+          {challenge.question}
+        </h3>
+
+        {challenge.options.map((option,index) => {
+          const isSelected = selected === index;
+          const isAnswer = challenge.answer === index;
+
+          let background = '#fff';
+          let border = '1px solid #dce9e1';
+          let color = '#102B3F';
+
+          if (completedToday && isAnswer) {
+            background = '#DDF5E9';
+            border = '1px solid #64B98D';
+          } else if (completedToday && isSelected && !isAnswer) {
+            background = '#FCE8E6';
+            border = '1px solid #D8897E';
+          } else if (isSelected) {
+            background = '#E5F5ED';
+            border = '2px solid #5EAA87';
+          }
+
+          return (
+            <button
+              key={index}
+              disabled={completedToday}
+              onClick={() => setSelected(index)}
+              style={{
+                display:'block',
+                width:'100%',
+                textAlign:'left',
+                padding:13,
+                marginTop:9,
+                borderRadius:10,
+                background,
+                border,
+                color,
+                fontSize:14,
+                cursor:completedToday?'default':'pointer'
+              }}
+            >
+              {String.fromCharCode(65+index)}. {option}
+              {completedToday && isAnswer ? ' ✓' : ''}
+            </button>
+          );
+        })}
+
+        {!completedToday && (
+          <button
+            style={{...button,width:'100%',marginTop:16,opacity:selected===null?0.5:1}}
+            disabled={selected===null}
+            onClick={submitAnswer}
+          >
+            Submit answer
+          </button>
+        )}
+
+        {completedToday && (
+          <div style={{
+            background:progress.lastCorrect?'#DDF5E9':'#FFF3D6',
+            padding:13,
+            borderRadius:10,
+            marginTop:15
+          }}>
+            <strong style={{color:'#102B3F'}}>
+              {progress.lastCorrect?'🎉 Correct answer!':'Good attempt!'}
+            </strong>
+            <p style={{fontSize:13,color:'#536D73'}}>
+              {challenge.explanation}
+            </p>
+            <strong style={{color:'#245D4C'}}>
+              +{progress.lastCorrect?10:3} points earned
+            </strong>
+          </div>
+        )}
+      </div>
+
+      <div style={panel}>
+        <h3 style={{color:'#102B3F',marginTop:0}}>Your challenge record</h3>
+        <p style={{fontSize:13,color:'#536D73'}}>
+          Today's status: <strong>{completedToday?'Completed':'Pending'}</strong>
+        </p>
+        <p style={{fontSize:13,color:'#536D73'}}>
+          Total points earned: <strong>{progress.points}</strong>
+        </p>
+        <p style={{fontSize:13,color:'#536D73'}}>
+          Current daily streak: <strong>{progress.streak} days</strong>
+        </p>
+      </div>
+
+    </div>
+  );
+}
+
 function App() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(null);
@@ -536,7 +777,7 @@ function App() {
     <section className="tools-section" id="tools"><div className="section-heading"><div><div className="eyebrow">THE SMARTNEST TOOLKIT</div><h2>What would you like to do?</h2><p>Pick a tool and get started. No complicated setup.</p></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a tool..." /></div></div><div className="tool-grid">{filtered.map((tool)=>{const Icon=tool.icon;return <button className="tool-card" key={tool.name} onClick={()=>setActive(tool)}><div className="tool-card-top"><span className="tool-icon"><Icon size={22}/></span><span className="tool-tag">{tool.tag}</span></div><h3>{tool.name}</h3><p>{tool.description}</p><span className="card-link">Open tool <ArrowUpRight size={15}/></span></button>})}</div>{filtered.length===0&&<p className="empty">No tools match that search. Try another word.</p>}</section>
     <section className="about-section" id="about"><div className="about-mark"><Leaf size={27}/></div><div><div className="eyebrow">A LITTLE MORE CLARITY, EVERY DAY</div><h2>One helpful place.<br/><span>Many smarter moments.</span></h2><p>SmartNest brings practical everyday utilities and learning tools together, so you can spend less time figuring things out and more time moving forward.</p></div></section></main>
     <footer><a className="brand footer-brand" href="#home"><span className="brand-mark"><Leaf size={18}/></span><span>Smart<span className="mint">Nest</span></span></a><span>Simple tools. Better decisions.</span><span>© {new Date().getFullYear()} SmartNest</span></footer>
-    {active&&<div className="modal-backdrop" onClick={()=>setActive(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close-btn" onClick={()=>setActive(null)} aria-label="Close"><X/></button><div className="eyebrow">SMARTNEST TOOL</div><h2>{active.name}</h2>{active.name==='Smart Calculator'?<CalculatorTool/>:active.name==='Study Planner'?<StudyPlannerTool/>:active.name==='Daily Goals Tracker'?<DailyGoalsTool/>:<div className="coming-soon"><Sparkles size={23}/><strong>We're preparing this tool.</strong><p>This is part of the SmartNest launch toolkit. We'll build its working features next.</p></div>}</div></div>}
+    {active&&<div className="modal-backdrop" onClick={()=>setActive(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close-btn" onClick={()=>setActive(null)} aria-label="Close"><X/></button><div className="eyebrow">SMARTNEST TOOL</div><h2>{active.name}</h2>{active.name==='Smart Calculator'?<CalculatorTool/>:active.name==='Study Planner'?<StudyPlannerTool/>:active.name==='Daily Goals Tracker'?<DailyGoalsTool/>:active.name==='Daily Challenge'?<DailyChallengeTool/>:<div className="coming-soon"><Sparkles size={23}/><strong>We're preparing this tool.</strong><p>This is part of the SmartNest launch toolkit. We'll build its working features next.</p></div>}</div></div>}
     <button className="nesto-placeholder" title="Nesto assistant coming soon" onClick={()=>alert('Nesto is getting ready to meet you!')}><span>✦</span></button>
   </div>
 }
