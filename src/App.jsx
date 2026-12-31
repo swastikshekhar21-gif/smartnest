@@ -837,6 +837,171 @@ function AuthScreen() {
     </div>
   );
 }
+
+function QuizMakerTool() {
+  const [quizzes, setQuizzes] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sn-quizzes') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  const [title, setTitle] = useState('');
+  const [subject, setSubject] = useState('');
+  const [questions, setQuestions] = useState([]);
+  const [question, setQuestion] = useState('');
+  const [options, setOptions] = useState(['', '', '', '']);
+  const [correct, setCorrect] = useState(0);
+  const [explanation, setExplanation] = useState('');
+  const [timeLimit, setTimeLimit] = useState(30);
+
+  const saveQuizzes = (updated) => {
+    setQuizzes(updated);
+    localStorage.setItem('sn-quizzes', JSON.stringify(updated));
+  };
+
+  const addQuestion = () => {
+    if (!question.trim() || options.some(o => !o.trim())) {
+      alert('Please enter the question and all four options.');
+      return;
+    }
+
+    setQuestions([...questions, {
+      question,
+      options,
+      correct,
+      explanation,
+      timeLimit
+    }]);
+
+    setQuestion('');
+    setOptions(['', '', '', '']);
+    setCorrect(0);
+    setExplanation('');
+    setTimeLimit(30);
+  };
+
+  const saveQuiz = () => {
+    if (!title.trim() || questions.length === 0) {
+      alert('Please enter a quiz title and add at least one question.');
+      return;
+    }
+
+    const quiz = {
+      id: Date.now(),
+      title,
+      subject,
+      questions
+    };
+
+    saveQuizzes([...quizzes, quiz]);
+    setTitle('');
+    setSubject('');
+    setQuestions([]);
+    alert('Quiz saved successfully!');
+  };
+
+  return (
+    <div style={{ padding: 16 }}>
+      <h2>My Quiz Maker</h2>
+      <p>Create and save your own quizzes.</p>
+
+      <input
+        placeholder="Quiz title"
+        value={title}
+        onChange={e => setTitle(e.target.value)}
+        style={{ width: '100%', padding: 12, marginBottom: 10 }}
+      />
+
+      <input
+        placeholder="Subject (e.g. Science)"
+        value={subject}
+        onChange={e => setSubject(e.target.value)}
+        style={{ width: '100%', padding: 12, marginBottom: 16 }}
+      />
+
+      <h3>Add a question</h3>
+
+      <textarea
+        placeholder="Type your question here"
+        value={question}
+        onChange={e => setQuestion(e.target.value)}
+        style={{ width: '100%', padding: 12, minHeight: 75 }}
+      />
+
+      {options.map((option, index) => (
+        <div key={index} style={{ marginTop: 10 }}>
+          <input
+            placeholder={`Option ${index + 1}`}
+            value={option}
+            onChange={e => setOptions(options.map((o, i) => i === index ? e.target.value : o))}
+            style={{ width: '100%', padding: 11 }}
+          />
+          <label style={{ display: 'block', marginTop: 5 }}>
+            <input
+              type="radio"
+              checked={correct === index}
+              onChange={() => setCorrect(index)}
+            />
+            {' '}Correct answer
+          </label>
+        </div>
+      ))}
+
+      <textarea
+        placeholder="Explanation (optional)"
+        value={explanation}
+        onChange={e => setExplanation(e.target.value)}
+        style={{ width: '100%', padding: 12, marginTop: 12 }}
+      />
+
+      <label style={{ display: 'block', margin: '12px 0' }}>
+        Time limit:
+        <select
+          value={timeLimit}
+          onChange={e => setTimeLimit(Number(e.target.value))}
+          style={{ padding: 8, marginLeft: 8 }}
+        >
+          <option value={15}>15 seconds</option>
+          <option value={30}>30 seconds</option>
+          <option value={45}>45 seconds</option>
+          <option value={60}>60 seconds</option>
+        </select>
+      </label>
+
+      <button onClick={addQuestion}>Add Question</button>
+
+      <p>Questions added: {questions.length}</p>
+
+      {questions.map((q, i) => (
+        <p key={i}> {i + 1}. {q.question}</p>
+      ))}
+
+      <button onClick={saveQuiz} style={{ marginTop: 12 }}>
+        Save Quiz
+      </button>
+
+      <hr />
+
+      <h3>My Saved Quizzes ({quizzes.length})</h3>
+
+      {quizzes.map(quiz => (
+        <div key={quiz.id} style={{ padding: 12, border: '1px solid #ddd', borderRadius: 10, marginTop: 10 }}>
+          <strong>{quiz.title}</strong>
+          <p>{quiz.subject} · {quiz.questions.length} questions</p>
+          <button onClick={() => {
+            if (window.confirm('Delete this quiz?')) {
+              saveQuizzes(quizzes.filter(q => q.id !== quiz.id));
+            }
+          }}>
+            Delete
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
 function App() {
   const [user, setUser] = useState(null);
 const [authLoading, setAuthLoading] = useState(true);
