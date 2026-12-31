@@ -1029,18 +1029,110 @@ useEffect(() => {
   if (authLoading) return <div style={{padding:40,textAlign:'center'}}>Loading SmartNest...</div>;
 
 return <div className="app-shell">
+
 {currentPage === 'quiz-maker' && (
-  <div style={{position:'fixed',inset:0,zIndex:9999,background:'#f5f8f7',overflowY:'auto',padding:20}}>
-    <button onClick={() => setCurrentPage('home')} style={{padding:'10px 18px',borderRadius:10,border:0,background:'#102B3F',color:'white',cursor:'pointer'}}>
-      ← Back to SmartNest
-    </button>
-    <div style={{maxWidth:850,margin:'30px auto'}}>
-      <h1 style={{color:'#102B3F'}}>Quiz Maker</h1>
-      <p>Create, organise and play your own quizzes.</p>
-      <QuizMakerTool/>
+  <div style={{
+    position:'fixed', inset:0, zIndex:9999,
+    background:'#F5F1FF', overflowY:'auto',
+    fontFamily:'inherit', color:'#30234F'
+  }}>
+    <div style={{
+      maxWidth:1100, margin:'auto', padding:'22px 20px 50px'
+    }}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+        <h1 style={{fontSize:30,fontWeight:900,color:'#7654D8',margin:0,letterSpacing:'-1px'}}>
+          QUIZLAB ✦
+        </h1>
+        <button onClick={() => setCurrentPage('home')} style={{
+          background:'#30234F',color:'white',border:0,
+          padding:'11px 18px',borderRadius:30,fontWeight:700,cursor:'pointer'
+        }}>
+          ← Back to SmartNest
+        </button>
+      </div>
+
+      <div style={{
+        marginTop:28, padding:'35px 28px',
+        borderRadius:28,
+        background:'linear-gradient(120deg,#E6DFFF,#FFE4DC)',
+        position:'relative',overflow:'hidden'
+      }}>
+        <div style={{position:'relative',zIndex:1,maxWidth:600}}>
+          <span style={{
+            background:'white',padding:'7px 13px',
+            borderRadius:20,fontSize:12,fontWeight:800,color:'#7654D8'
+          }}>
+            YOUR CREATIVE QUIZ STUDIO
+          </span>
+          <h2 style={{fontSize:36,lineHeight:1.12,margin:'20px 0 10px',fontWeight:900}}>
+            Make your own<br/>quiz universe.
+          </h2>
+          <p style={{fontSize:15,color:'#625778',lineHeight:1.6}}>
+            Dream it. Create it. Play it. Challenge yourself and your friends!
+          </p>
+          <button onClick={() => document.getElementById('create-quiz-section')?.scrollIntoView({behavior:'smooth'})} style={{
+            marginTop:12,background:'#7654D8',color:'white',
+            border:0,borderRadius:13,padding:'14px 23px',
+            fontWeight:800,fontSize:15,cursor:'pointer'
+          }}>
+            + Create your first quiz
+          </button>
+        </div>
+        <div style={{
+          position:'absolute',right:20,top:15,fontSize:100,
+          transform:'rotate(12deg)',opacity:0.16
+        }}>✦</div>
+      </div>
+
+      <h2 style={{fontSize:23,marginTop:35,marginBottom:15}}>
+        Pick your adventure <span>✦</span>
+      </h2>
+
+      <div style={{
+        display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',
+        gap:15
+      }}>
+        {[
+          {title:'Create Quiz',desc:'Build your own quiz from scratch.',symbol:'✚',color:'#7654D8',action:()=>document.getElementById('create-quiz-section')?.scrollIntoView({behavior:'smooth'})},
+          {title:'AI Quiz Maker',desc:'Turn your notes into questions.',symbol:'✧',color:'#FF936F',action:()=>alert('AI Quiz Maker is coming in a later stage!')},
+          {title:'Play Quiz',desc:'Challenge yourself with your quizzes.',symbol:'▶',color:'#80D9B8',action:()=>document.getElementById('saved-quizzes-section')?.scrollIntoView({behavior:'smooth'})},
+          {title:'Quiz Arena',desc:'Compete with friends in real time.',symbol:'🏆',color:'#FFD66E',action:()=>alert('Multiplayer Quiz Arena is coming in a later stage!')}
+        ].map(item=>(
+          <button key={item.title} onClick={item.action} style={{
+            background:item.color,border:0,borderRadius:22,
+            padding:22,textAlign:'left',cursor:'pointer',
+            minHeight:145,color:'#30234F',
+            boxShadow:'0 7px 18px rgba(48,35,79,0.08)'
+          }}>
+            <div style={{fontSize:30,fontWeight:900}}>{item.symbol}</div>
+            <h3 style={{fontSize:19,margin:'12px 0 5px'}}>{item.title}</h3>
+            <p style={{fontSize:13,margin:0,lineHeight:1.5}}>{item.desc}</p>
+          </button>
+        ))}
+      </div>
+
+      <div id="create-quiz-section" style={{
+        background:'white',padding:23,borderRadius:23,marginTop:30
+      }}>
+        <h2 style={{marginTop:0}}>✏️ Create your quiz</h2>
+        <p style={{color:'#777',fontSize:14}}>Start building your own collection of quizzes.</p>
+        <QuizMakerTool/>
+      </div>
+
+      <div id="saved-quizzes-section" style={{marginTop:25}}>
+        <h2>🌟 Your quiz corner</h2>
+        <p style={{color:'#777',fontSize:14}}>
+          Create and save quizzes above to build your collection.
+        </p>
+      </div>
+
+      <p style={{textAlign:'center',fontSize:12,color:'#968BAA',marginTop:35}}>
+        QUIZLAB ✦ A little learning, a lot of fun.
+      </p>
     </div>
   </div>
 )}
+
   <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Leaf size={21}/></span><span>Smart<span className="mint">Nest</span><small>MAKE EVERYDAY SMARTER</small></span></a><nav className={menuOpen?'nav open':'nav'}><a href="#tools" onClick={()=>setMenuOpen(false)}>Explore tools</a><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><button className="nav-cta" onClick={()=>document.getElementById('tools')?.scrollIntoView({behavior:'smooth'})}>Get started <ArrowUpRight size={16}/></button></nav><button className="menu-btn" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button></header>
     <main id="home"><section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={15}/> YOUR EVERYDAY COMPANION</div><h1>Make everyday life<br/><span> a little smarter.</span></h1><p>Simple tools for learning, productivity and everyday decisions — all in one friendly place.</p><div className="hero-actions"><a className="primary-btn" href="#tools">Explore tools <ArrowUpRight size={17}/></a><a className="text-link" href="#about">Discover SmartNest</a></div><div className="trust-line"><span><CheckCircle2 size={15}/> Easy to use</span><span><CheckCircle2 size={15}/> Useful every day</span><span><CheckCircle2 size={15}/> Free essentials</span></div></div><div className="hero-art"><div className="orb orb-one"></div><div className="orb orb-two"></div><div className="nest-card"><div className="nest-icon"><Leaf size={35}/></div><span className="nest-label">A smarter little space</span><strong>Learn. Plan. Grow.</strong><div className="mini-bars"><i/><i/><i/><i/><i/></div></div><div className="float-chip chip-top"><Sparkles size={15}/> Small steps, big progress</div><div className="float-chip chip-bottom"><span className="dot"/> Your day, organised</div></div></section>
     <section className="tools-section" id="tools"><div className="section-heading"><div><div className="eyebrow">THE SMARTNEST TOOLKIT</div><h2>What would you like to do?</h2><p>Pick a tool and get started. No complicated setup.</p></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a tool..." /></div></div><div className="tool-grid">{filtered.map((tool)=>{const Icon=tool.icon;return <button className="tool-card" key={tool.name} onClick={()=>tool.name==='Quiz Maker'?setCurrentPage('quiz-maker'):setActive(tool)}><div className="tool-card-top"><span className="tool-icon"><Icon size={22}/></span><span className="tool-tag">{tool.tag}</span></div><h3>{tool.name}</h3><p>{tool.description}</p><span className="card-link">Open tool <ArrowUpRight size={15}/></span></button>})}</div>{filtered.length===0&&<p className="empty">No tools match that search. Try another word.</p>}</section>
