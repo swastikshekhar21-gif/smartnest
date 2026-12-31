@@ -861,7 +861,6 @@ useEffect(() => {
   const [menuOpen, setMenuOpen] = useState(false);
   const filtered = useMemo(()=>tools.filter(t=>(t.name+' '+t.description+' '+t.category).toLowerCase().includes(query.toLowerCase())),[query]);
   if (authLoading) return <div style={{padding:40,textAlign:'center'}}>Loading SmartNest...</div>;
-if (!user) return <AuthScreen />;
 
 return <div className="app-shell">
   <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Leaf size={21}/></span><span>Smart<span className="mint">Nest</span><small>MAKE EVERYDAY SMARTER</small></span></a><nav className={menuOpen?'nav open':'nav'}><a href="#tools" onClick={()=>setMenuOpen(false)}>Explore tools</a><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><button className="nav-cta" onClick={()=>document.getElementById('tools')?.scrollIntoView({behavior:'smooth'})}>Get started <ArrowUpRight size={16}/></button></nav><button className="menu-btn" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button></header>
