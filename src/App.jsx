@@ -1095,7 +1095,7 @@ return <div className="app-shell">
         {[
           {title:'Create Quiz',desc:'Build your own quiz from scratch.',symbol:'✚',color:'#7654D8',action:()=>document.getElementById('create-quiz-section')?.scrollIntoView({behavior:'smooth'})},
           {title:'AI Quiz Maker',desc:'Turn your notes into questions.',symbol:'✧',color:'#FF936F',action:()=>alert('AI Quiz Maker is coming in a later stage!')},
-          {title:'Play Quiz',desc:'Challenge yourself with your quizzes.',symbol:'▶',color:'#80D9B8',action:()=>document.getElementById('saved-quizzes-section')?.scrollIntoView({behavior:'smooth'})},
+          {title:'Play Quiz',desc:'Challenge yourself with your quizzes.',symbol:'▶',color:'#80D9B8',action:()=>setCurrentPage('play-quiz'),
           {title:'Quiz Arena',desc:'Compete with friends in real time.',symbol:'🏆',color:'#FFD66E',action:()=>alert('Multiplayer Quiz Arena is coming in a later stage!')}
         ].map(item=>(
           <button key={item.title} onClick={item.action} style={{
