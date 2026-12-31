@@ -765,14 +765,106 @@ function DailyChallengeTool() {
     </div>
   );
 }
+function AuthScreen() {
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
 
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    const result = mode === 'login'
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password });
+
+    setLoading(false);
+
+    if (result.error) {
+      setMessage(result.error.message);
+    } else {
+      setMessage(
+        mode === 'login'
+          ? 'Welcome back!'
+          : 'Account created! Check your email to confirm your account.'
+      );
+    }
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#102B3F', padding: 20 }}>
+      <form onSubmit={submit} style={{ background: 'white', padding: 30, borderRadius: 20, width: '100%', maxWidth: 390 }}>
+        <h1 style={{ color: '#102B3F' }}>SmartNest</h1>
+        <p style={{ color: '#64748b' }}>Your smarter everyday companion.</p>
+
+        <h2>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
+
+        <input
+          type="email"
+          placeholder="Email address"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          required
+          style={{ width: '100%', padding: 13, marginBottom: 12, boxSizing: 'border-box' }}
+        />
+
+        <input
+          type="password"
+          placeholder="Password (minimum 6 characters)"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          required
+          minLength={6}
+          style={{ width: '100%', padding: 13, marginBottom: 12, boxSizing: 'border-box' }}
+        />
+
+        <button disabled={loading} style={{ width: '100%', padding: 14, background: '#102B3F', color: 'white', border: 0, borderRadius: 10 }}>
+          {loading ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create account'}
+        </button>
+
+        {message && <p style={{ color: '#64748b' }}>{message}</p>}
+
+        <p style={{ marginTop: 20 }}>
+          {mode === 'login' ? "New to SmartNest? " : "Already registered? "}
+          <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(''); }} style={{ background: 'none', border: 0, color: '#16836B', fontWeight: 700 }}>
+            {mode === 'login' ? 'Sign up' : 'Sign in'}
+          </button>
+        </p>
+      </form>
+    </div>
+  );
+}
 function App() {
+  const [user, setUser] = useState(null);
+const [authLoading, setAuthLoading] = useState(true);
+
+useEffect(() => {
+  supabase.auth.getSession().then(({ data }) => {
+    setUser(data.session?.user ?? null);
+    setAuthLoading(false);
+  });
+
+  const { data: listener } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    }
+  );
+
+  return () => listener.subscription.unsubscribe();
+}, []);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const filtered = useMemo(()=>tools.filter(t=>(t.name+' '+t.description+' '+t.category).toLowerCase().includes(query.toLowerCase())),[query]);
-  return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Leaf size={21}/></span><span>Smart<span className="mint">Nest</span><small>MAKE EVERYDAY SMARTER</small></span></a><nav className={menuOpen?'nav open':'nav'}><a href="#tools" onClick={()=>setMenuOpen(false)}>Explore tools</a><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><button className="nav-cta" onClick={()=>document.getElementById('tools')?.scrollIntoView({behavior:'smooth'})}>Get started <ArrowUpRight size={16}/></button></nav><button className="menu-btn" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button></header>
+  if (authLoading) return <div style={{padding:40,textAlign:'center'}}>Loading SmartNest...</div>;
+if (!user) return <AuthScreen />;
+
+return <div className="app-shell">
+  <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Leaf size={21}/></span><span>Smart<span className="mint">Nest</span><small>MAKE EVERYDAY SMARTER</small></span></a><nav className={menuOpen?'nav open':'nav'}><a href="#tools" onClick={()=>setMenuOpen(false)}>Explore tools</a><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><button className="nav-cta" onClick={()=>document.getElementById('tools')?.scrollIntoView({behavior:'smooth'})}>Get started <ArrowUpRight size={16}/></button></nav><button className="menu-btn" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button></header>
     <main id="home"><section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={15}/> YOUR EVERYDAY COMPANION</div><h1>Make everyday life<br/><span> a little smarter.</span></h1><p>Simple tools for learning, productivity and everyday decisions — all in one friendly place.</p><div className="hero-actions"><a className="primary-btn" href="#tools">Explore tools <ArrowUpRight size={17}/></a><a className="text-link" href="#about">Discover SmartNest</a></div><div className="trust-line"><span><CheckCircle2 size={15}/> Easy to use</span><span><CheckCircle2 size={15}/> Useful every day</span><span><CheckCircle2 size={15}/> Free essentials</span></div></div><div className="hero-art"><div className="orb orb-one"></div><div className="orb orb-two"></div><div className="nest-card"><div className="nest-icon"><Leaf size={35}/></div><span className="nest-label">A smarter little space</span><strong>Learn. Plan. Grow.</strong><div className="mini-bars"><i/><i/><i/><i/><i/></div></div><div className="float-chip chip-top"><Sparkles size={15}/> Small steps, big progress</div><div className="float-chip chip-bottom"><span className="dot"/> Your day, organised</div></div></section>
     <section className="tools-section" id="tools"><div className="section-heading"><div><div className="eyebrow">THE SMARTNEST TOOLKIT</div><h2>What would you like to do?</h2><p>Pick a tool and get started. No complicated setup.</p></div><div className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a tool..." /></div></div><div className="tool-grid">{filtered.map((tool)=>{const Icon=tool.icon;return <button className="tool-card" key={tool.name} onClick={()=>setActive(tool)}><div className="tool-card-top"><span className="tool-icon"><Icon size={22}/></span><span className="tool-tag">{tool.tag}</span></div><h3>{tool.name}</h3><p>{tool.description}</p><span className="card-link">Open tool <ArrowUpRight size={15}/></span></button>})}</div>{filtered.length===0&&<p className="empty">No tools match that search. Try another word.</p>}</section>
     <section className="about-section" id="about"><div className="about-mark"><Leaf size={27}/></div><div><div className="eyebrow">A LITTLE MORE CLARITY, EVERY DAY</div><h2>One helpful place.<br/><span>Many smarter moments.</span></h2><p>SmartNest brings practical everyday utilities and learning tools together, so you can spend less time figuring things out and more time moving forward.</p></div></section></main>
