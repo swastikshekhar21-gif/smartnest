@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calculator, CalendarDays, Target, Trophy, Brain, FileImage, Search, Menu, Sparkles, ArrowUpRight, Leaf, X, CheckCircle2 } from 'lucide-react';
-
+import { supabase } from './supabase';
 const tools = [
   { name: 'Smart Calculator', category: 'Everyday', description: 'Calculate percentages, discounts and everyday numbers.', icon: Calculator, tag: 'Popular' },
   { name: 'Study Planner', category: 'Learning', description: 'Organise subjects, study sessions and revision.', icon: CalendarDays, tag: 'Learning' },
